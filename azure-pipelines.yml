@@ -14,7 +14,7 @@ resources:
   repositories:
     - repository: appTemplates
       type: git
-      name: MyProject/app-pipeline-templates   # <-- update MyProject to your ADO project name
+      name: app-pipeline-templates   # <-- update MyProject to your ADO project name
       ref: refs/heads/main
 
 extends:
