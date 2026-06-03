@@ -1,0 +1,44 @@
+# azure-pipelines.yml
+# Main pipeline for SampleApp. CI/CD logic lives in app-pipeline-templates.
+# Update the repository name below to match your ADO project before first run.
+
+trigger:
+  branches:
+    include:
+      - main
+  paths:
+    exclude:
+      - README.md
+
+resources:
+  repositories:
+    - repository: appTemplates
+      type: git
+      name: MyProject/app-pipeline-templates   # <-- update MyProject to your ADO project name
+      ref: refs/heads/main
+
+extends:
+  template: stages/app-global.yml@appTemplates
+  parameters:
+    stages:
+      - stage: CI
+        displayName: Build & Test
+        jobs:
+          - template: jobs/dotnet-functionapp-ci.yml@appTemplates
+            parameters:
+              dotnetVersion: '8.0.x'
+              solutionPath: 'src/SampleApp.FunctionApp/SampleApp.FunctionApp.csproj'
+              testProjects: 'tests/SampleApp.Tests/SampleApp.Tests.csproj'
+              publishProjects: 'src/SampleApp.FunctionApp/SampleApp.FunctionApp.csproj'
+              artifactName: sampleapp-functionapp
+
+      - stage: CD_Dev
+        displayName: Deploy to Dev
+        dependsOn: CI
+        jobs:
+          - template: jobs/dotnet-functionapp-cd.yml@appTemplates
+            parameters:
+              environment: dev
+              serviceConnection: sc-dev
+              functionAppName: func-sampleapp-dev
+              artifactName: sampleapp-functionapp
