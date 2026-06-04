@@ -15,6 +15,14 @@
 # Prereq: each service connection above must be pre-granted to this pipeline
 # (Project Settings -> Service connections -> <sc> -> Security -> Pipeline permissions).
 # ADO can't pre-validate a runtime-bound SC name otherwise, so the first run will fail.
+parameters:
+  - name: devServiceConnection
+    type: string
+    default: sc-templateplay-dev
+
+  - name: sitServiceConnection
+    type: string
+    default: sc-templateplay-sit
 
 trigger:
   branches:
@@ -59,7 +67,7 @@ extends:
           - template: ../jobs/dotnet-functionapp-cd.yml@appTemplates
             parameters:
               environment: dev
-              serviceConnection: $(serviceConnection)
+              serviceConnection: ${{ parameters.devServiceConnection }}
               appName: $(appName)
               artifactName: sampleapp-functionapp
               appSettings: >-
@@ -79,7 +87,7 @@ extends:
           - template: ../jobs/dotnet-functionapp-cd.yml@appTemplates
             parameters:
               environment: sit
-              serviceConnection: $(serviceConnection)
+              serviceConnection: ${{ parameters.sitServiceConnection }}
               appName: $(appName)
               artifactName: sampleapp-functionapp
               appSettings: >-
