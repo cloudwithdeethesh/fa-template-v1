@@ -1,6 +1,19 @@
 # azure-pipelines.yml
 # Main pipeline for SampleApp. CI/CD logic lives in app-pipeline-templates.
 # Update the repository name below to match your ADO project before first run.
+#
+# Variable-group layout (one source of truth per env):
+#   vg-sampleapp-common      shared non-secret config (e.g. LOG_LEVEL)
+#   vg-sampleapp-<env>       per-env values + KV-linked secrets. Required keys:
+#                              serviceConnection            (e.g. sc-sampleapp-dev)
+#                              appName                      (Linux Function App name)
+#                              storageConnectionString      (KV-linked)
+#                              sqlConnectionString          (KV-linked)
+#                              appInsightsKey               (KV-linked)
+#
+# Prereq: each service connection above must be pre-granted to this pipeline
+# (Project Settings -> Service connections -> <sc> -> Security -> Pipeline permissions).
+# ADO can't pre-validate a runtime-bound SC name otherwise, so the first run will fail.
 
 trigger:
   branches:
@@ -17,11 +30,6 @@ resources:
       type: git
       name: app-pipeline-templates   # <-- update to your ADO project name, e.g. MyProject/app-pipeline-templates
       ref: refs/heads/main
-
-# Pipeline-root variable group: holds ADO topology refs (service connection names, app names).
-# Must be at root scope — service connection vars only validate when defined here, not at stage scope.
-variables:
-  - group: vg-sampleapp-topology
 
 extends:
   template: stages/app-global.yml@appTemplates
@@ -43,14 +51,14 @@ extends:
         dependsOn: CI
         condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
         variables:
-          - group: vg-sampleapp-common   # shared across all envs (e.g. LOG_LEVEL)
-          - group: vg-sampleapp-dev      # dev-specific secrets (link to kv-sampleapp-dev)
+          - group: vg-sampleapp-common
+          - group: vg-sampleapp-dev
         jobs:
           - template: jobs/dotnet-functionapp-cd.yml@appTemplates
             parameters:
               environment: dev
-              serviceConnection: $(devServiceConnection)   # from vg-sampleapp-topology (root)
-              appName: $(devAppName)                       # from vg-sampleapp-topology (root)
+              serviceConnection: $(serviceConnection)
+              appName: $(appName)
               artifactName: sampleapp-functionapp
               appSettings: >-
                 AzureWebJobsStorage=$(storageConnectionString)
@@ -62,14 +70,14 @@ extends:
         dependsOn: CI
         condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/sit'))
         variables:
-          - group: vg-sampleapp-common   # shared across all envs
-          - group: vg-sampleapp-sit      # sit-specific secrets (link to kv-sampleapp-sit)
+          - group: vg-sampleapp-common
+          - group: vg-sampleapp-sit
         jobs:
           - template: jobs/dotnet-functionapp-cd.yml@appTemplates
             parameters:
               environment: sit
-              serviceConnection: $(sitServiceConnection)   # from vg-sampleapp-topology (root)
-              appName: $(sitAppName)                       # from vg-sampleapp-topology (root)
+              serviceConnection: $(serviceConnection)
+              appName: $(appName)
               artifactName: sampleapp-functionapp
               appSettings: >-
                 AzureWebJobsStorage=$(storageConnectionString)
