@@ -6,6 +6,7 @@ trigger:
   branches:
     include:
       - main
+      - sit
   paths:
     exclude:
       - README.md
@@ -14,7 +15,7 @@ resources:
   repositories:
     - repository: appTemplates
       type: git
-      name: app-pipeline-templates   # <-- update MyProject to your ADO project name
+      name: app-pipeline-templates   # <-- update to your ADO project name, e.g. MyProject/app-pipeline-templates
       ref: refs/heads/main
 
 extends:
@@ -35,10 +36,23 @@ extends:
       - stage: CD_Dev
         displayName: Deploy to Dev
         dependsOn: CI
+        condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
         jobs:
           - template: jobs/dotnet-functionapp-cd.yml@appTemplates
             parameters:
               environment: dev
               serviceConnection: sc-dev
-              functionAppName: func-sampleapp-dev
+              appName: func-sampleapp-dev
+              artifactName: sampleapp-functionapp
+
+      - stage: CD_SIT
+        displayName: Deploy to SIT
+        dependsOn: CI
+        condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/sit'))
+        jobs:
+          - template: jobs/dotnet-functionapp-cd.yml@appTemplates
+            parameters:
+              environment: sit
+              serviceConnection: sc-sit
+              appName: func-sampleapp-sit
               artifactName: sampleapp-functionapp
