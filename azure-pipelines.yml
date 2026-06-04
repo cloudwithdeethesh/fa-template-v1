@@ -71,9 +71,9 @@ extends:
               appName: $(appName)
               artifactName: sampleapp-functionapp
               appSettings: >-
-                AzureWebJobsStorage=$(storageConnectionString)
-                ConnectionStrings__Default=$(sqlConnectionString)
-                APPINSIGHTS_INSTRUMENTATIONKEY=$(appInsightsKey)
+                -AzureWebJobsStorage "$(storageConnectionString)"
+                -ConnectionStrings__Default "$(sqlConnectionString)"
+                -APPINSIGHTS_INSTRUMENTATIONKEY "$(appInsightsKey)"
 
       - stage: CD_SIT
         displayName: Deploy to SIT
@@ -91,6 +91,6 @@ extends:
               appName: $(appName)
               artifactName: sampleapp-functionapp
               appSettings: >-
-                AzureWebJobsStorage=$(storageConnectionString)
-                ConnectionStrings__Default=$(sqlConnectionString)
-                APPINSIGHTS_INSTRUMENTATIONKEY=$(appInsightsKey)
+                -AzureWebJobsStorage "$(storageConnectionString)"
+                -ConnectionStrings__Default "$(sqlConnectionString)"
+                -APPINSIGHTS_INSTRUMENTATIONKEY "$(appInsightsKey)"
