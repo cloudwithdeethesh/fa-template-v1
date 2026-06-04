@@ -18,6 +18,11 @@ resources:
       name: app-pipeline-templates   # <-- update to your ADO project name, e.g. MyProject/app-pipeline-templates
       ref: refs/heads/main
 
+# Pipeline-root variable group: holds ADO topology refs (service connection names, app names).
+# Must be at root scope — service connection vars only validate when defined here, not at stage scope.
+variables:
+  - group: vg-sampleapp-topology
+
 extends:
   template: stages/app-global.yml@appTemplates
   parameters:
@@ -37,22 +42,36 @@ extends:
         displayName: Deploy to Dev
         dependsOn: CI
         condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+        variables:
+          - group: vg-sampleapp-common   # shared across all envs (e.g. LOG_LEVEL)
+          - group: vg-sampleapp-dev      # dev-specific secrets (link to kv-sampleapp-dev)
         jobs:
           - template: jobs/dotnet-functionapp-cd.yml@appTemplates
             parameters:
               environment: dev
-              serviceConnection: sc-dev
-              appName: func-sampleapp-dev
+              serviceConnection: $(devServiceConnection)   # from vg-sampleapp-topology (root)
+              appName: $(devAppName)                       # from vg-sampleapp-topology (root)
               artifactName: sampleapp-functionapp
+              appSettings: >-
+                AzureWebJobsStorage=$(storageConnectionString)
+                ConnectionStrings__Default=$(sqlConnectionString)
+                APPINSIGHTS_INSTRUMENTATIONKEY=$(appInsightsKey)
 
       - stage: CD_SIT
         displayName: Deploy to SIT
         dependsOn: CI
         condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/sit'))
+        variables:
+          - group: vg-sampleapp-common   # shared across all envs
+          - group: vg-sampleapp-sit      # sit-specific secrets (link to kv-sampleapp-sit)
         jobs:
           - template: jobs/dotnet-functionapp-cd.yml@appTemplates
             parameters:
               environment: sit
-              serviceConnection: sc-sit
-              appName: func-sampleapp-sit
+              serviceConnection: $(sitServiceConnection)   # from vg-sampleapp-topology (root)
+              appName: $(sitAppName)                       # from vg-sampleapp-topology (root)
               artifactName: sampleapp-functionapp
+              appSettings: >-
+                AzureWebJobsStorage=$(storageConnectionString)
+                ConnectionStrings__Default=$(sqlConnectionString)
+                APPINSIGHTS_INSTRUMENTATIONKEY=$(appInsightsKey)
