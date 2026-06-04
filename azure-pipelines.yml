@@ -56,7 +56,7 @@ extends:
           - group: vg-sampleapp-dev
           - group: vg-sampleapp-dev-kv
         jobs:
-          - template: jobs/dotnet-functionapp-cd.yml@appTemplates
+          - template: ../jobs/dotnet-functionapp-cd.yml@appTemplates
             parameters:
               environment: dev
               serviceConnection: $(serviceConnection)
@@ -76,7 +76,7 @@ extends:
           - group: vg-sampleapp-sit
           - group: vg-sampleapp-sit-kv
         jobs:
-          - template: jobs/dotnet-functionapp-cd.yml@appTemplates
+          - template: ../jobs/dotnet-functionapp-cd.yml@appTemplates
             parameters:
               environment: sit
               serviceConnection: $(serviceConnection)
