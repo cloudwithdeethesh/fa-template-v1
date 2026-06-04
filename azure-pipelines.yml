@@ -39,7 +39,7 @@ extends:
       - stage: CI
         displayName: Build & Test
         jobs:
-          - template: jobs/dotnet-functionapp-ci.yml@appTemplates
+          - template: ../jobs/dotnet-functionapp-ci.yml@appTemplates
             parameters:
               dotnetVersion: '8.0.x'
               solutionPath: 'src/SampleApp.FunctionApp/SampleApp.FunctionApp.csproj'
