@@ -2,14 +2,15 @@
 # Main pipeline for SampleApp. CI/CD logic lives in app-pipeline-templates.
 # Update the repository name below to match your ADO project before first run.
 #
-# Variable-group layout (one source of truth per env):
-#   vg-sampleapp-common      shared non-secret config (e.g. LOG_LEVEL)
-#   vg-sampleapp-<env>       per-env values + KV-linked secrets. Required keys:
-#                              serviceConnection            (e.g. sc-sampleapp-dev)
-#                              appName                      (Linux Function App name)
-#                              storageConnectionString      (KV-linked)
-#                              sqlConnectionString          (KV-linked)
-#                              appInsightsKey               (KV-linked)
+# Variable-group layout (per env: a plain group + a KV-linked group):
+#   vg-sampleapp-common         shared non-secret config (e.g. LOG_LEVEL)
+#   vg-sampleapp-<env>          per-env plain vars. Required keys:
+#                                 serviceConnection   (e.g. sc-templateplay-dev)
+#                                 appName             (e.g. func-templateplay-dev-001)
+#   vg-sampleapp-<env>-kv       KV-linked secrets from kv-templateplay-<env>-001:
+#                                 storageConnectionString
+#                                 sqlConnectionString
+#                                 appInsightsKey
 #
 # Prereq: each service connection above must be pre-granted to this pipeline
 # (Project Settings -> Service connections -> <sc> -> Security -> Pipeline permissions).
@@ -53,6 +54,7 @@ extends:
         variables:
           - group: vg-sampleapp-common
           - group: vg-sampleapp-dev
+          - group: vg-sampleapp-dev-kv
         jobs:
           - template: jobs/dotnet-functionapp-cd.yml@appTemplates
             parameters:
@@ -72,6 +74,7 @@ extends:
         variables:
           - group: vg-sampleapp-common
           - group: vg-sampleapp-sit
+          - group: vg-sampleapp-sit-kv
         jobs:
           - template: jobs/dotnet-functionapp-cd.yml@appTemplates
             parameters:
